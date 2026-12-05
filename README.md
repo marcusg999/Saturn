@@ -22,6 +22,8 @@ Open **`/admin/`** on the live site and sign in with email and password. Every w
 
 **First time only:** the editor shows a setup screen. You need a GitHub *fine-grained* token for this repository only, with **Contents: Read and write**. The setup screen walks you through it. You paste the token once, together with the first email and password. The token is encrypted with a key that only the email and password can open (PBKDF2-SHA256 with 600,000 rounds, then AES-256-GCM), and it's stored in `admin/vault.json`. Emails are never stored in readable form. More logins can be added under **Logins**.
 
+**Forgotten password:** use *Forgot your password?* on the sign-in page with the one-time **recovery code** shown when the login was made. Other options are to have another signed-in person use **Logins → Reset password**, or, as a last resort, start the logins over with a new GitHub token.
+
 The vault file is public, like everything in a Pages repository, so its safety rests on the password. Use 12 characters or more; a short sentence works well.
 
 ## Trailers
