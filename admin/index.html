@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editor</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<header class="bar">
+  <span class="bar__mark" id="siteName">Editor</span>
+  <span class="bar__sub">Editor</span>
+  <span class="bar__spacer"></span>
+  <a class="bar__link" href="../" target="_blank" rel="noopener">View site ↗</a>
+  <button class="bar__ghost" id="signOut" hidden>Sign out</button>
+</header>
+
+<!-- ── SIGN IN ───────────────────────────────────────────── -->
+<section class="gate" id="gateSignIn" hidden>
+  <form class="card" id="signInForm" autocomplete="on">
+    <h1>Sign in</h1>
+    <p class="muted">Use the email and password your login was created with.</p>
+    <label class="field"><span>Email</span>
+      <input type="email" id="siEmail" autocomplete="username" required></label>
+    <label class="field"><span>Password</span>
+      <input type="password" id="siPass" autocomplete="current-password" required></label>
+    <button class="btn" type="submit" id="siBtn">Sign in</button>
+    <p class="err" id="siErr" hidden></p>
+    <p class="fine">Signing in takes a second or two on purpose — the slow unlock is what protects the password.</p>
+  </form>
+</section>
+
+<!-- ── FIRST-TIME SETUP ──────────────────────────────────── -->
+<section class="gate" id="gateSetup" hidden>
+  <form class="card" id="setupForm" autocomplete="off">
+    <h1>Set up the editor</h1>
+    <p class="muted">No logins exist yet. This one-time step creates the first email and
+      password. It needs a GitHub token once; after that, nobody types a token again.</p>
+
+    <details class="how" open>
+      <summary>Create the GitHub token (about two minutes)</summary>
+      <ol>
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained tokens → Generate new token</a>.</li>
+        <li><b>Repository access:</b> Only select repositories → <code id="repoName">this repository</code>.</li>
+        <li><b>Permissions:</b> Repository permissions → <b>Contents → Read and write</b>. Nothing else.</li>
+        <li>Pick an expiry, generate, and paste it below. It is encrypted before it is saved.</li>
+      </ol>
+    </details>
+
+    <label class="field"><span>GitHub token</span>
+      <input type="password" id="suToken" spellcheck="false" placeholder="github_pat_…" required></label>
+    <label class="field"><span>Name for this login</span>
+      <input type="text" id="suLabel" placeholder="Brandon" maxlength="40" required></label>
+    <label class="field"><span>Email</span>
+      <input type="email" id="suEmail" autocomplete="off" required></label>
+    <label class="field"><span>Password <i class="hint">at least 12 characters — a short sentence works well</i></span>
+      <input type="password" id="suPass" autocomplete="new-password" required></label>
+    <label class="field"><span>Confirm password</span>
+      <input type="password" id="suPass2" autocomplete="new-password" required></label>
+    <button class="btn" type="submit" id="suBtn">Create login</button>
+    <p class="err" id="suErr" hidden></p>
+  </form>
+</section>
+
+<!-- ── EDITOR ────────────────────────────────────────────── -->
+<main class="wrap" id="editor" hidden>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+  <div id="panels"></div>
+</main>
+
+<div class="toast" id="toast" hidden></div>
+<script type="module" src="admin.js"></script>
+</body>
+</html>
