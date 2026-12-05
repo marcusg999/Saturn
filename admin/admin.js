@@ -24,7 +24,7 @@ const FILES = {};                       // name → { data, sha, dirty }
 
 document.title = `${CFG.siteName} — Editor`;
 $('#siteName').textContent = CFG.siteName;
-$('#repoName').textContent = `${CFG.repo.owner}/${CFG.repo.repo}`;
+document.querySelectorAll('.repoName').forEach(n => { n.textContent = `${CFG.repo.owner}/${CFG.repo.repo}`; });
 
 /* ── toast ────────────────────────────────────────────────── */
 let toastT;
@@ -47,7 +47,10 @@ const b64ToText = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/
 
 /* ── GitHub ───────────────────────────────────────────────── */
 async function gh(apiPath, opts = {}){
-  const res = await fetch(`https://api.github.com/repos/${CFG.repo.owner}/${CFG.repo.repo}/${apiPath}`, {
+  // no trailing slash: GitHub answers /repos/owner/name/ with an error, not the repository
+  const url = `https://api.github.com/repos/${CFG.repo.owner}/${CFG.repo.repo}${apiPath ? '/' + apiPath : ''}`;
+  let res;
+  try { res = await fetch(url, {
     ...opts,
     headers: {
       Authorization: `Bearer ${TOKEN}`,
@@ -55,7 +58,8 @@ async function gh(apiPath, opts = {}){
       'X-GitHub-Api-Version': '2022-11-28',
       ...(opts.body ? { 'Content-Type': 'application/json' } : {})
     }
-  });
+  }); }
+  catch { const e = new Error('Could not reach GitHub — check the connection and try again.'); e.status = 0; throw e; }
   if (!res.ok){
     let msg = '';
     try { msg = (await res.json()).message || ''; } catch {}
@@ -81,6 +85,15 @@ async function writeFile(p, b64content, sha, message){
     body: JSON.stringify({ message, content: b64content, branch: CFG.repo.branch, ...(sha ? { sha } : {}) })
   });
   return r.content.sha;        // keep it, or the next save of this file 409s
+}
+
+/* a plain-English reason a token didn't work, with GitHub's own words */
+function tokenProblem(e){
+  const repo = `${CFG.repo.owner}/${CFG.repo.repo}`;
+  if (e.status === 401) return `GitHub says that token is not valid (${e.message}). Check it was copied whole — it starts with github_pat_ — and has not expired.`;
+  if (e.status === 403 || e.status === 404) return `That token works, but it cannot see ${repo} (${e.message}). Under “Repository access” choose ${repo}, with Contents: Read and write.`;
+  if (e.status === 0) return e.message;
+  return `GitHub refused that token (${e.message}). It needs Contents: Read and write on ${repo}.`;
 }
 
 /* ── the vault file ───────────────────────────────────────── */
@@ -112,9 +125,37 @@ function restore(){
 
 /* ── gates ────────────────────────────────────────────────── */
 function show(id){
-  for (const g of ['#gateSignIn', '#gateSetup', '#editor']) $(g).hidden = g !== id;
+  for (const g of ['#gateSignIn', '#gateSetup', '#gateReset', '#editor']) $(g).hidden = g !== id;
   $('#signOut').hidden = id !== '#editor';
 }
+/* ── the recovery code, shown exactly once ─────────────────── */
+function showCode(code, who = '', title = 'Your recovery code'){
+  return new Promise(resolve => {
+    const d = $('#codeDlg');
+    $('#codeTitle').textContent = title;
+    $('#codeWho').textContent = who;
+    $('#codeText').textContent = code;
+    $('#codeAck').checked = false; $('#codeDone').disabled = true;
+    $('#codeAck').onchange = () => { $('#codeDone').disabled = !$('#codeAck').checked; };
+    $('#codeCopy').onclick = async () => {
+      try { await navigator.clipboard.writeText(code); toast('Copied.', 'ok'); }
+      catch { toast('Copy did not work here — select the code and copy it by hand.', 'err'); }
+    };
+    $('#codeSave').onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([
+        `${CFG.siteName} editor — recovery code\n${who ? who + '\n' : ''}\n${code}\n\n` +
+        `Use it at ${location.href.split('#')[0]} → "Forgot your password?".\nIt works once; a new one is issued when it is used.\n`
+      ], { type: 'text/plain' }));
+      a.download = `${CFG.siteName.replace(/\W+/g, '-').toLowerCase()}-recovery-code.txt`;
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
+    d.oncancel = e => e.preventDefault();          // Esc can't skip it
+    $('#codeDone').onclick = () => { d.close(); $('#codeText').textContent = ''; resolve(); };
+    d.showModal();
+  });
+}
+
 const busy = (btn, on, label) => { btn.disabled = on; if (label) btn.textContent = label; };
 const err = (sel, msg) => { const e = $(sel); e.textContent = msg; e.hidden = !msg; };
 
@@ -134,6 +175,8 @@ $('#signInForm').addEventListener('submit', async ev => {
     }
     remember();
     await startEditor();
+    if (!vault.users.find(u => u.id === MY_ID)?.rec)
+      toast('Tip: make a recovery code under Logins, so a forgotten password can be reset.');
   } catch (e) {
     err('#siErr', e.message);
   } finally {
@@ -151,19 +194,20 @@ $('#setupForm').addEventListener('submit', async ev => {
   try {
     TOKEN = $('#suToken').value.trim();
     try { await gh(''); }
-    catch { throw new Error(`GitHub rejected that token. It needs Contents: Read and write on ${CFG.repo.owner}/${CFG.repo.repo}.`); }
+    catch (e) { throw new Error(tokenProblem(e)); }
     // refuse to overwrite a vault someone else created in the meantime
     const existing = await readFile(path('admin/vault.json'));
     if (existing.text && JSON.parse(existing.text).users?.length)
       throw new Error('A login already exists. Reload the page and sign in instead.');
     VAULT_SHA = existing.sha;
     busy(btn, true, 'Encrypting…');
-    const { vault, vaultKeyRaw } = await V.createVault({
+    const { vault, vaultKeyRaw, code } = await V.createVault({
       token: TOKEN, label: $('#suLabel').value, email: $('#suEmail').value, password: p1
     });
     await saveVault(vault, 'Editor: create first login');
     VAULT_KEY = vaultKeyRaw; MY_ID = vault.users[0].id;
     remember();
+    await showCode(code, 'This resets your password if you ever forget it.');
     toast('Login created. It works on the live site in about a minute.', 'ok');
     await startEditor();
   } catch (e) {
@@ -171,6 +215,86 @@ $('#setupForm').addEventListener('submit', async ev => {
     err('#suErr', e.message);
   } finally {
     busy(btn, false, 'Create login');
+  }
+});
+
+/* ── forgot password ──────────────────────────────────────── */
+$('#forgotBtn').onclick = () => { $('#rcEmail').value = $('#siEmail').value; show('#gateReset'); $('#rcEmail').focus(); };
+$('#backBtn').onclick = () => show('#gateSignIn');
+
+$('#recForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const btn = $('#rcBtn'); err('#rcErr', '');
+  const p1 = $('#rcPass').value, p2 = $('#rcPass2').value;
+  if (p1 !== p2) return err('#rcErr', 'The two passwords do not match.');
+  if (p1.length < V.MIN_PASSWORD) return err('#rcErr', `Passwords must be at least ${V.MIN_PASSWORD} characters.`);
+  busy(btn, true, 'Checking the code…');
+  try {
+    const pub = await loadPublicVault();
+    if (!pub) throw new Error('No logins have been set up for this site yet.');
+    const r = await V.recover(pub, $('#rcEmail').value, $('#rcCode').value);
+    TOKEN = r.token; VAULT_KEY = r.vaultKeyRaw; MY_ID = r.id;
+    try { await gh(''); }
+    catch (e) {
+      if (e.status === 401) throw new Error('The code is right, but the saved GitHub token has expired. Use “No recovery code?” below with a new token.');
+      throw e;
+    }
+    busy(btn, true, 'Saving…');
+    // work from the repository's copy, not a possibly stale public one
+    const vf = await readFile(path('admin/vault.json'));
+    const live = JSON.parse(vf.text); VAULT_SHA = vf.sha;
+    const me = live.users.find(u => u.id === MY_ID);
+    if (!me || !me.rec || me.rec.ct !== r.user.rec.ct) throw new Error('That recovery code has already been used. Use your newest one.');
+    const fresh = await V.rewrapUser(me, p1, VAULT_KEY);
+    const { user, code } = await V.withRecovery(fresh, VAULT_KEY);
+    await saveVault({ ...live, users: live.users.map(u => u.id === MY_ID ? user : u) }, 'Editor: reset a password');
+    remember();
+    $('#recForm').reset();
+    await showCode(code, 'Your old code is used up. This new one replaces it.', 'Password reset — your new recovery code');
+    await startEditor();
+    toast('Password reset. Use the new one from now on (live in about a minute).', 'ok');
+  } catch (e) {
+    TOKEN = ''; VAULT_KEY = null; MY_ID = '';
+    err('#rcErr', e.message);
+  } finally {
+    busy(btn, false, 'Reset password');
+  }
+});
+
+$('#tokForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const btn = $('#tkBtn'); err('#tkErr', '');
+  const p1 = $('#tkPass').value, p2 = $('#tkPass2').value;
+  if (p1 !== p2) return err('#tkErr', 'The two passwords do not match.');
+  if (p1.length < V.MIN_PASSWORD) return err('#tkErr', `Passwords must be at least ${V.MIN_PASSWORD} characters.`);
+  busy(btn, true, 'Checking token…');
+  try {
+    TOKEN = $('#tkToken').value.trim();
+    let repo;
+    try { repo = await gh(''); }
+    catch (e) { throw new Error(tokenProblem(e)); }
+    if (repo?.permissions && repo.permissions.push === false)
+      throw new Error('That token can read the repository but not write to it. It needs Contents: Read and write.');
+    const vf = await readFile(path('admin/vault.json'));
+    VAULT_SHA = vf.sha;
+    const others = vf.text ? (JSON.parse(vf.text).users || []).length : 0;
+    if (others && !confirm(`This replaces all ${others} existing login${others > 1 ? 's' : ''} with this one. Continue?`)) throw new Error('Cancelled. Nothing was changed.');
+    busy(btn, true, 'Encrypting…');
+    const { vault, vaultKeyRaw, code } = await V.createVault({
+      token: TOKEN, label: $('#tkLabel').value, email: $('#tkEmail').value, password: p1
+    });
+    await saveVault(vault, 'Editor: start the logins over with a new token');
+    VAULT_KEY = vaultKeyRaw; MY_ID = vault.users[0].id;
+    remember();
+    $('#tokForm').reset();
+    await showCode(code, 'This resets your password if you ever forget it.');
+    await startEditor();
+    toast('Done. You are the only login now; add the others under Logins.', 'ok');
+  } catch (e) {
+    TOKEN = '';
+    err('#tkErr', e.message);
+  } finally {
+    busy(btn, false, 'Start the logins over');
   }
 });
 
@@ -379,8 +503,33 @@ function loginsPanel(){
     listBox.innerHTML = '';
     VAULT.users.forEach(u => {
       const row = el('div', 'login');
-      row.append(el('b', '', u.label || 'Unnamed'), el('span', 'muted', `added ${u.created || '—'}${u.id === MY_ID ? ' · you' : ''}`));
+      row.append(el('b', '', u.label || 'Unnamed'),
+        el('span', 'muted', `added ${u.created || '—'}${u.id === MY_ID ? ' · you' : ''}${u.rec ? '' : ' · no recovery code'}`));
       if (u.id !== MY_ID){
+        const acts = el('span', 'login__actions');
+        const rs = el('button', 'mini', 'Reset password'); rs.type = 'button';
+        rs.onclick = () => {
+          if (row.querySelector('.login__form')) return row.querySelector('.login__form').remove();
+          const f = el('form', 'login__form'); f.autocomplete = 'off';
+          const a = el('input'); a.type = 'password'; a.placeholder = `Temporary password (${V.MIN_PASSWORD}+)`; a.autocomplete = 'new-password'; a.required = true;
+          const b = el('input'); b.type = 'password'; b.placeholder = 'Confirm'; b.autocomplete = 'new-password'; b.required = true;
+          const go = el('button', 'btn btn--sm', 'Set password'); go.type = 'submit';
+          f.append(a, b, go);
+          f.onsubmit = async e => {
+            e.preventDefault();
+            if (a.value !== b.value) return toast('The two passwords do not match.', 'err');
+            busy(go, true, 'Saving…');
+            try {
+              const nu = await V.rewrapUser(u, a.value, VAULT_KEY);
+              await saveVault({ ...VAULT, users: VAULT.users.map(x => x.id === u.id ? nu : x) }, 'Editor: reset a password');
+              toast(`Temporary password set for ${u.label || 'that login'}. Tell them to change it after signing in.`, 'ok');
+              draw();
+            } catch (x) { toast(x.message, 'err'); busy(go, false, 'Set password'); }
+          };
+          row.appendChild(f); a.focus();
+        };
+        acts.appendChild(rs);
+        row.appendChild(acts);
         const rm = el('button', 'mini mini--del', 'Remove'); rm.type = 'button';
         rm.onclick = async () => {
           if (!confirm(`Remove the login for ${u.label || 'this person'}? They will no longer be able to sign in.`)) return;
@@ -389,7 +538,7 @@ function loginsPanel(){
             toast('Login removed.', 'ok'); draw();
           } catch (e) { toast(`Could not remove — ${e.message}`, 'err'); }
         };
-        row.appendChild(rm);
+        acts.appendChild(rm);
       }
       listBox.appendChild(row);
     });
@@ -427,10 +576,12 @@ function loginsPanel(){
     if (i.pass.value !== i.pass2.value) throw new Error('The two passwords do not match.');
     const id = await V.emailId(i.email.value);
     if (VAULT.users.some(u => u.id === id)) throw new Error('That email already has a login.');
-    const u = await V.makeUser({ label: i.label.value, email: i.email.value, password: i.pass.value }, VAULT_KEY);
+    const made = await V.makeUser({ label: i.label.value, email: i.email.value, password: i.pass.value }, VAULT_KEY);
+    const { user: u, code } = await V.withRecovery(made, VAULT_KEY);
     await saveVault({ ...VAULT, users: [...VAULT.users, u] }, 'Editor: add a login');
-    toast(`Login added for ${u.label}. It works on the live site in about a minute.`, 'ok');
     draw();
+    await showCode(code, `For ${u.label}: pass this on with their password. It resets their password if they forget it.`, `Recovery code for ${u.label}`);
+    toast(`Login added for ${u.label}. It works on the live site in about a minute.`, 'ok');
   });
 
   const changePw = mkForm('Change my password', [
@@ -441,8 +592,7 @@ function loginsPanel(){
     const id = await V.emailId(i.email.value);
     if (id !== MY_ID) throw new Error('That is not the email you signed in with.');
     const me = VAULT.users.find(u => u.id === MY_ID);
-    const fresh = await V.makeUser({ label: me.label, email: i.email.value, password: i.pass.value }, VAULT_KEY);
-    fresh.created = me.created;
+    const fresh = await V.rewrapUser(me, i.pass.value, VAULT_KEY);   // keeps the recovery code
     await saveVault({ ...VAULT, users: VAULT.users.map(u => u.id === MY_ID ? fresh : u) }, 'Editor: change a password');
     toast('Password changed.', 'ok');
   });
@@ -452,13 +602,39 @@ function loginsPanel(){
   ], 'Replace token', async i => {
     const old = TOKEN;
     TOKEN = i.token.value.trim();
-    try { await gh(''); } catch { TOKEN = old; throw new Error('GitHub rejected that token.'); }
+    try { await gh(''); } catch (e) { TOKEN = old; throw new Error(tokenProblem(e)); }
     await saveVault(await V.resealToken(VAULT, VAULT_KEY, TOKEN), 'Editor: replace GitHub token');
     remember();
     toast('Token replaced. Every login keeps working.', 'ok');
   });
 
-  host.append(g1, addUser, changePw, rotate);
+  const recG = el('section', 'group'); recG.appendChild(el('h3', 'group__title', 'My recovery code'));
+  const recB = el('div', 'group__body');
+  const meNow = () => VAULT.users.find(u => u.id === MY_ID);
+  const recNote = el('p', 'muted');
+  const paintRec = () => {
+    recNote.textContent = meNow()?.rec
+      ? 'You have a recovery code. Making a new one cancels the old one.'
+      : 'You have no recovery code yet. Without one, a forgotten password needs another login or a new GitHub token to fix.';
+    recNote.className = meNow()?.rec ? 'muted' : 'nudge';
+  };
+  paintRec();
+  const recBtn = el('button', 'btn', 'Make a new recovery code'); recBtn.type = 'button';
+  recBtn.style.marginTop = '1rem';
+  recBtn.onclick = async () => {
+    if (meNow()?.rec && !confirm('Make a new recovery code? The old one will stop working.')) return;
+    busy(recBtn, true, 'Working…');
+    try {
+      const { user, code } = await V.withRecovery(meNow(), VAULT_KEY);
+      await saveVault({ ...VAULT, users: VAULT.users.map(u => u.id === MY_ID ? user : u) }, 'Editor: new recovery code');
+      paintRec(); draw();
+      await showCode(code, 'This replaces any code you had before.');
+    } catch (x) { toast(x.message, 'err'); }
+    finally { busy(recBtn, false, 'Make a new recovery code'); }
+  };
+  recB.append(recNote, recBtn); recG.appendChild(recB);
+
+  host.append(g1, recG, addUser, changePw, rotate);
   return host;
 }
 

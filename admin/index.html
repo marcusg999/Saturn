@@ -30,8 +30,77 @@
     <button class="btn" type="submit" id="siBtn">Sign in</button>
     <p class="err" id="siErr" hidden></p>
     <p class="fine">Signing in takes a second or two on purpose — the slow unlock is what protects the password.</p>
+    <p class="fine"><button class="linkbtn" type="button" id="forgotBtn">Forgot your password?</button></p>
   </form>
 </section>
+
+<!-- ── PASSWORD RESET ────────────────────────────────────── -->
+<section class="gate" id="gateReset" hidden>
+  <div class="card card--wide">
+    <h1>Reset your password</h1>
+    <p class="muted">There is no email server behind this site, so a reset uses the
+      <b>recovery code</b> you saved when your login was made. It looks like
+      <code>K7Q2M-9XAD4-…</code>.</p>
+
+    <form id="recForm" autocomplete="off">
+      <label class="field"><span>Email</span>
+        <input type="email" id="rcEmail" autocomplete="username" required></label>
+      <label class="field"><span>Recovery code</span>
+        <input type="text" id="rcCode" spellcheck="false" autocapitalize="characters" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" required></label>
+      <label class="field"><span>New password <i class="hint">at least 12 characters</i></span>
+        <input type="password" id="rcPass" autocomplete="new-password" required></label>
+      <label class="field"><span>Confirm new password</span>
+        <input type="password" id="rcPass2" autocomplete="new-password" required></label>
+      <button class="btn" type="submit" id="rcBtn">Reset password</button>
+      <p class="err" id="rcErr" hidden></p>
+    </form>
+
+    <details class="how">
+      <summary>No recovery code?</summary>
+      <p class="muted" style="margin-top:.8rem">Two other ways back in:</p>
+      <ol>
+        <li><b>Ask someone else with a login</b> to sign in and use <b>Logins → Reset password</b> next to your name.
+          They set a temporary password, and you change it once you're in.</li>
+        <li><b>Use a new GitHub token.</b> Anyone who can create a token for
+          <code class="repoName">this repository</code> already controls it, so a fresh token can start the logins over.
+          Every other login is removed and must be added again.</li>
+      </ol>
+      <form id="tokForm" autocomplete="off" style="margin-top:1.2rem">
+        <label class="field"><span>New GitHub token <i class="hint">fine-grained, Contents: Read and write</i></span>
+          <input type="password" id="tkToken" spellcheck="false" placeholder="github_pat_…" required></label>
+        <label class="field"><span>Name for this login</span>
+          <input type="text" id="tkLabel" maxlength="40" required></label>
+        <label class="field"><span>Email</span>
+          <input type="email" id="tkEmail" autocomplete="off" required></label>
+        <label class="field"><span>New password <i class="hint">at least 12 characters</i></span>
+          <input type="password" id="tkPass" autocomplete="new-password" required></label>
+        <label class="field"><span>Confirm new password</span>
+          <input type="password" id="tkPass2" autocomplete="new-password" required></label>
+        <label class="f--toggle"><span class="f__label"><input type="checkbox" id="tkAck" required>
+          I understand every other login will be removed.</span></label>
+        <button class="btn btn--danger" type="submit" id="tkBtn" style="margin-top:1rem">Start the logins over</button>
+        <p class="err" id="tkErr" hidden></p>
+      </form>
+    </details>
+
+    <p class="fine"><button class="linkbtn" type="button" id="backBtn">← Back to sign in</button></p>
+  </div>
+</section>
+
+<!-- ── RECOVERY CODE (shown once) ────────────────────────── -->
+<dialog class="codedlg" id="codeDlg">
+  <h2 id="codeTitle">Your recovery code</h2>
+  <p class="muted" id="codeWho"></p>
+  <p class="code" id="codeText"></p>
+  <div class="codedlg__row">
+    <button class="btn btn--ghost btn--sm" type="button" id="codeCopy">Copy</button>
+    <button class="btn btn--ghost btn--sm" type="button" id="codeSave">Download as a text file</button>
+  </div>
+  <p class="fine">It is shown <b>once</b>. Keep it somewhere safe, like a password manager or on paper.
+    It resets the password if it's forgotten, and is used up when it does.</p>
+  <label class="f--toggle"><span class="f__label"><input type="checkbox" id="codeAck"> I've saved it</span></label>
+  <button class="btn" type="button" id="codeDone" disabled>Done</button>
+</dialog>
 
 <!-- ── FIRST-TIME SETUP ──────────────────────────────────── -->
 <section class="gate" id="gateSetup" hidden>
@@ -44,7 +113,7 @@
       <summary>Create the GitHub token (about two minutes)</summary>
       <ol>
         <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained tokens → Generate new token</a>.</li>
-        <li><b>Repository access:</b> Only select repositories → <code id="repoName">this repository</code>.</li>
+        <li><b>Repository access:</b> Only select repositories → <code id="repoName" class="repoName">this repository</code>.</li>
         <li><b>Permissions:</b> Repository permissions → <b>Contents → Read and write</b>. Nothing else.</li>
         <li>Pick an expiry, generate, and paste it below. It is encrypted before it is saved.</li>
       </ol>
