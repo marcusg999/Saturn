@@ -1,0 +1,47 @@
+{
+  "projects": [
+    {
+      "published": true,
+      "featured": true,
+      "_note": "Unannounced: keep the title neutral until it is public. On announcement day, change Title to the real name and paste the trailer link.",
+      "title": "Untitled Series",
+      "kind": "Series",
+      "role": "Showrunner · Writer · Executive Producer",
+      "status": "In production",
+      "year": "",
+      "logline": "A new series from Abraxas Productions. Details to be announced.",
+      "credits": "",
+      "still": "assets/stills/series.webp",
+      "trailer": { "src": "", "poster": "assets/stills/series.webp", "comingSoon": "Trailer coming soon" },
+      "link": ""
+    },
+    {
+      "published": true,
+      "featured": false,
+      "title": "Sleepwalker",
+      "kind": "Feature",
+      "role": "Writer · Director",
+      "status": "Released",
+      "year": "2026",
+      "logline": "An accomplished artist grapples with grief after her daughter dies in a car accident that leaves her abusive husband in a coma.",
+      "credits": "Hayden Panettiere · Beverly D'Angelo · Justin Chatwin · Mischa Barton",
+      "still": "assets/stills/sleepwalker.webp",
+      "trailer": { "src": "", "poster": "assets/stills/sleepwalker.webp", "comingSoon": "Trailer coming soon" },
+      "link": ""
+    },
+    {
+      "published": true,
+      "featured": false,
+      "title": "Secret Gospel",
+      "kind": "Feature",
+      "role": "Writer · Executive Producer",
+      "status": "",
+      "year": "2024",
+      "logline": "",
+      "credits": "",
+      "still": "assets/stills/secret-gospel.webp",
+      "trailer": { "src": "", "poster": "assets/stills/secret-gospel.webp", "comingSoon": "Trailer coming soon" },
+      "link": ""
+    }
+  ]
+}

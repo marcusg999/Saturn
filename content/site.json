@@ -1,0 +1,178 @@
+{
+  "meta": {
+    "title": "Abraxas Productions — Brandon Auman",
+    "description": "Abraxas Productions, Inc. Genre film and television from showrunner, writer and executive producer Brandon Auman."
+  },
+  "hero": {
+    "eyebrow": "Abraxas Productions, Inc.",
+    "title": "Abraxas",
+    "subtitle": "Productions",
+    "byline": "Brandon Auman — Showrunner · Writer · Executive Producer",
+    "cue": "Scroll to begin the ascent"
+  },
+  "name": {
+    "show": true,
+    "label": "The Name",
+    "intro": "In Greek, every letter is also a number. Add up the letters of the god’s oldest name —",
+    "word": "ΑΒΡΑΣΑΞ",
+    "_wordNote": "The numbers under each letter and the total are worked out from this word automatically.",
+    "totalLabel": "heavens",
+    "outro": "To the second-century teacher Basilides, Abrasax was lord of three hundred and sixty-five heavens — the whole year held in a single name. Light and dark in one body. A fitting name for a company that builds worlds."
+  },
+  "mission": {
+    "label": "Mission",
+    "_note": "Placeholder — replace with Brandon's own mission statement.",
+    "statement": "We make genre stories with the weight of myth — horror, the uncanny and the cosmic — for film and television.",
+    "body": "Abraxas Productions develops and produces original and adapted work for the screen, led by showrunner, writer and executive producer Brandon Auman."
+  },
+  "ascent": {
+    "show": true,
+    "label": "The Ascent",
+    "intro": "Gnostic cosmology wrapped the world in seven planetary spheres, each one guarded by an archon. To get free, the soul climbs through every one of them.",
+    "spheres": [
+      {
+        "glyph": "☽",
+        "name": "Moon",
+        "vowel": "Α",
+        "note": "The first gate, closest to Earth."
+      },
+      {
+        "glyph": "☿",
+        "name": "Mercury",
+        "vowel": "Ε",
+        "note": ""
+      },
+      {
+        "glyph": "♀",
+        "name": "Venus",
+        "vowel": "Η",
+        "note": ""
+      },
+      {
+        "glyph": "☉",
+        "name": "Sun",
+        "vowel": "Ι",
+        "note": ""
+      },
+      {
+        "glyph": "♂",
+        "name": "Mars",
+        "vowel": "Ο",
+        "note": ""
+      },
+      {
+        "glyph": "♃",
+        "name": "Jupiter",
+        "vowel": "Υ",
+        "note": ""
+      },
+      {
+        "glyph": "♄",
+        "name": "Saturn",
+        "vowel": "Ω",
+        "note": "The seventh and outermost gate. In the Ophite diagram its archon is Ialdabaoth, the lion-faced maker of the lower world."
+      }
+    ],
+    "beyond": {
+      "numeral": "VIII",
+      "title": "The Ogdoad",
+      "body": "Past Saturn lies the Eighth — the threshold of the Pleroma, the fullness of light. It is where the stories come from.",
+      "image": "assets/ogdoad.webp"
+    }
+  },
+  "slate": {
+    "label": "The Slate",
+    "headline": "In orbit now"
+  },
+  "inscription": {
+    "show": true,
+    "words": "ΑΒΡΑΣΑΞ · ΙΑΩ · ΣΑΒΑΩΘ · ΑΔΩΝΑΙ · ΑΒΛΑΝΑΘΑΝΑΛΒΑ ·",
+    "_note": "Names carved on ancient Abrasax gems. Shown as the giant moving band of Greek letters."
+  },
+  "gem": {
+    "show": true,
+    "label": "The Sigil",
+    "headline": "Rooster, soldier, serpent.",
+    "image": "assets/gem.webp",
+    "body": "Abrasax as he was carved on amulets across the Roman world: the head of the rooster that calls up the dawn, the armoured body of a soldier, serpents for legs. In one hand a whip, in the other a shield. A guardian at the edge of the dark.",
+    "ring": "ΑΒΡΑΣΑΞ · ΙΑΩ · ΑΒΡΑΣΑΞ · ΙΑΩ · ΑΒΡΑΣΑΞ · ΙΑΩ ·"
+  },
+  "about": {
+    "label": "The Company",
+    "headline": "Abraxas Productions, Inc.",
+    "body": "Founded by Brandon Auman, a Saturn Award–winning, Emmy-nominated showrunner, writer and executive producer. Abraxas is home to his feature and series work, from development through production.",
+    "imdbLabel": "Full filmography on IMDb",
+    "imdbUrl": "https://www.imdb.com/name/nm1737422/"
+  },
+  "credits": {
+    "show": false,
+    "_note": "Hidden by default per Brandon's notes. Tick “Show” to display this list on the site.",
+    "label": "Selected Television",
+    "items": [
+      {
+        "title": "The Legend of Vox Machina",
+        "role": "Showrunner · Head Writer · Executive Producer",
+        "note": "Prime Video"
+      },
+      {
+        "title": "Star Wars Resistance",
+        "role": "Head Writer · Executive Producer",
+        "note": "Lucasfilm Animation"
+      },
+      {
+        "title": "Blade Runner: Black Lotus",
+        "role": "Teleplay",
+        "note": "2021"
+      }
+    ]
+  },
+  "awards": {
+    "show": true,
+    "label": "Recognition",
+    "items": [
+      {
+        "kind": "Saturn Award",
+        "value": "Winner",
+        "note": "The Legend of Vox Machina"
+      },
+      {
+        "kind": "Emmy nomination",
+        "value": "2020",
+        "note": "Outstanding Children's Program — Star Wars Resistance"
+      },
+      {
+        "kind": "Emmy nomination",
+        "value": "2019",
+        "note": "Outstanding Children's Program — Star Wars Resistance"
+      },
+      {
+        "kind": "Emmy nomination",
+        "value": "2014",
+        "note": "Outstanding Animated Program — Teenage Mutant Ninja Turtles"
+      }
+    ]
+  },
+  "contact": {
+    "label": "Contact",
+    "headline": "Signal received.",
+    "body": "Development, writing and production enquiries.",
+    "links": [
+      {
+        "label": "IMDb",
+        "note": "Full filmography",
+        "url": "https://www.imdb.com/name/nm1737422/"
+      },
+      {
+        "label": "LinkedIn",
+        "note": "Professional",
+        "url": "https://www.linkedin.com/in/brandon-auman-02b5a54/"
+      },
+      {
+        "label": "Instagram",
+        "note": "Paintings & ephemera",
+        "url": "https://www.instagram.com/brandon_auman/"
+      }
+    ],
+    "end": "Abraxas Productions, Inc. · ΑΒΡΑΣΑΞ = 365"
+  }
+}
